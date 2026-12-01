@@ -28,6 +28,7 @@ package de.gematik.isik.mockserver.interceptor;
 import ca.uhn.fhir.interceptor.api.Hook;
 import ca.uhn.fhir.interceptor.api.Interceptor;
 import ca.uhn.fhir.interceptor.api.Pointcut;
+import ca.uhn.fhir.rest.api.Constants;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -70,9 +71,19 @@ public class MediaTypeInterceptor {
 				log.debug("Search POST query detected");
 				return contentType.equals(MediaType.APPLICATION_FORM_URLENCODED);
 			}
+			if ("PATCH".equalsIgnoreCase(method) && contentTypeHeader != null && isJsonPatch(contentTypeHeader)) {
+				return true;
+			}
 			return validator.validateContentTypeHeader(contentTypeHeader, theResponse);
 		}
 
 		return true;
+	}
+
+	private static boolean isJsonPatch(String contentTypeHeader) {
+		MediaType contentType = MediaType.parseMediaType(contentTypeHeader);
+		MediaType jsonPatch = MediaType.parseMediaType(Constants.CT_JSON_PATCH);
+		return contentType.getType().equalsIgnoreCase(jsonPatch.getType())
+				&& contentType.getSubtype().equalsIgnoreCase(jsonPatch.getSubtype());
 	}
 }

@@ -31,11 +31,12 @@ import ca.uhn.fhir.interceptor.api.Interceptor;
 import ca.uhn.fhir.interceptor.api.Pointcut;
 import ca.uhn.fhir.parser.IParser;
 import ca.uhn.fhir.rest.api.EncodingEnum;
+import ca.uhn.fhir.rest.api.RequestTypeEnum;
 import ca.uhn.fhir.rest.api.server.RequestDetails;
 import ca.uhn.fhir.rest.api.server.SystemRequestDetails;
+import de.gematik.isik.mockserver.helper.FhirRequestUtils;
 import de.gematik.isik.mockserver.helper.OperationOutcomeUtils;
 import de.gematik.isik.mockserver.helper.ResponseUtils;
-import de.gematik.isik.mockserver.helper.ReusableRequestWrapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -63,15 +64,14 @@ public class AppointmentPatchInterceptor {
 			final HttpServletResponse theResponse,
 			final RequestDetails theRequestDetails)
 			throws IOException {
-		String httpMethod = theRequest.getMethod();
-		if (!"PATCH".equalsIgnoreCase(httpMethod)) {
+		if (theRequestDetails.getRequestType() != RequestTypeEnum.PATCH) {
 			return true;
 		}
 
-		String pathInfo = theRequest.getPathInfo();
+		String pathInfo = FhirRequestUtils.getPathInfo(theRequest);
 		if (pathInfo.matches("^/Appointment/[^/]+$")) {
 			log.info("Incoming Appointment PATCH...");
-			String body = ((ReusableRequestWrapper) theRequest).getBody();
+			String body = FhirRequestUtils.readBody(theRequest);
 			EncodingEnum encoding = EncodingEnum.detectEncoding(body);
 			IParser parser = encoding.newParser(ctx);
 

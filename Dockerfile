@@ -1,5 +1,5 @@
 # Declare Source Digest for the Base Image
-FROM gematik1/osadl-alpine-openjdk21-jre:1.0.15@sha256:f77c7022196eaddbf1933830a724f6ec7f1dd2e2cca263a5325c0482edc4c203
+FROM gematik1/osadl-alpine-openjdk25-jre@sha256:f8b9183ed95b2d695729093887391fe30f77ff195724075ac48cb27c130f5a63
 
 # The STOPSIGNAL instruction sets the system call signal that will be sent to the container to exit
 # SIGTERM = 15 - https://de.wikipedia.org/wiki/Signal_(Unix)
@@ -29,7 +29,7 @@ USER $USERID:$USERID
 
 WORKDIR /app
 
-ENTRYPOINT ["java", "--class-path", "./app.war", "-Dloader.path=app.war!/WEB-INF/classes/,app.war!/WEB-INF/,/app/extra-classes", "org.springframework.boot.loader.PropertiesLauncher"]
+ENTRYPOINT ["java", "--class-path", "./app.war", "-Dloader.path=app.war!/WEB-INF/classes/,app.war!/WEB-INF/,/app/extra-classes", "org.springframework.boot.loader.launch.PropertiesLauncher"]
 
 # Git Args
 ARG COMMIT_HASH

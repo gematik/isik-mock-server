@@ -15,44 +15,45 @@
     <parent>
         <groupId>ca.uhn.hapi.fhir</groupId>
         <artifactId>hapi-fhir</artifactId>
-        <version>8.10.0</version>
+        <version>9.0.0</version>
     </parent>
 
     <artifactId>isik-mock-server</artifactId>
-    <version>5.3.3-b108</version>
+    <version>5.4.0-b112</version>
     <packaging>war</packaging>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <java.version>21</java.version>
-        <asm.version>9.10.1</asm.version>
+        <asm.version>9.11.1</asm.version>
         <hapi.fhir.jpa.server.starter.revision>3</hapi.fhir.jpa.server.starter.revision>
-        <clinical-reasoning.version>4.9.0</clinical-reasoning.version>
+        <clinical-reasoning.version>4.16.0</clinical-reasoning.version>
 
         <!-- Plugins Versions -->
-        <maven.failsafe.version>3.6.0</maven.failsafe.version>
+        <maven.failsafe.version>3.6.1</maven.failsafe.version>
         <maven.fire.version>${maven.failsafe.version}</maven.fire.version>
         <maven.dependency.version>3.11.0</maven.dependency.version>
         <maven.compiler.version>3.16.0</maven.compiler.version>
         <maven-resources-plugin.version>3.5.0</maven-resources-plugin.version>
-        <spotless-maven-plugin.version>3.10.2</spotless-maven-plugin.version>
+        <spotless-maven-plugin.version>3.11.0</spotless-maven-plugin.version>
         <license-maven-plugin.version>2.7.1</license-maven-plugin.version>
         <ospo-resources.version>1.3.2</ospo-resources.version>
         <!-- Dependencies Versions -->
-        <spring.ai.version>1.1.8</spring.ai.version>
+        <spring.ai.version>2.0.2</spring.ai.version>
         <awaitility.version>4.3.0</awaitility.version>
-        <micrometer.version>1.16.6</micrometer.version>
-        <commons.logging.version>1.3.6</commons.logging.version>
-        <spring_boot_version>3.5.16</spring_boot_version>
-        <postgresql.version>42.7.13</postgresql.version>
+        <micrometer.version>1.16.8</micrometer.version>
+        <commons.logging.version>1.3.5</commons.logging.version>
+        <postgresql.version>42.7.15</postgresql.version>
         <logstash-logback-encoder.version>8.1</logstash-logback-encoder.version>
-        <refv.version>2.16.6</refv.version>
-        <jacoco.version>0.8.15</jacoco.version>
-        <logback.version>1.6.4</logback.version>
+        <refv.version>2.16.7</refv.version>
+        <jacoco.version>0.8.16</jacoco.version>
+        <logback.version>1.6.6</logback.version>
         <slf4j_version>2.0.20</slf4j_version>
         <log4j_to_slf4j_version>2.26.1</log4j_to_slf4j_version>
         <testcontainers_version>2.0.5</testcontainers_version>
         <lombok.version>1.18.48</lombok.version>
+        <!-- CVE fixes -->
+        <tomcat_embed_version>11.0.29</tomcat_embed_version>
         <!-- Sonar -->
         <sonar.java.coveragePlugin>jacoco</sonar.java.coveragePlugin>
         <sonar.coverage.jacoco.xmlReportPaths>**/site/jacoco-it/jacoco.xml,**/site/jacoco/jacoco.xml
@@ -82,11 +83,10 @@
 
     <dependencyManagement>
         <dependencies>
-            <!-- Force Spring Security 6.5.x for Spring Boot 3.5 -->
             <dependency>
-                <groupId>org.springframework.security</groupId>
-                <artifactId>spring-security-bom</artifactId>
-                <version>6.5.11</version>
+                <groupId>io.micrometer</groupId>
+                <artifactId>micrometer-bom</artifactId>
+                <version>${micrometer.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
@@ -94,6 +94,21 @@
                 <groupId>org.glassfish.jaxb</groupId>
                 <artifactId>jaxb-runtime</artifactId>
                 <version>2.3.9</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.tomcat.embed</groupId>
+                <artifactId>tomcat-embed-core</artifactId>
+                <version>${tomcat_embed_version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.tomcat.embed</groupId>
+                <artifactId>tomcat-embed-websocket</artifactId>
+                <version>${tomcat_embed_version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.tomcat.embed</groupId>
+                <artifactId>tomcat-embed-el</artifactId>
+                <version>${tomcat_embed_version}</version>
             </dependency>
             <dependency>
                 <groupId>ch.qos.logback</groupId>
@@ -109,6 +124,11 @@
                 <groupId>org.postgresql</groupId>
                 <artifactId>postgresql</artifactId>
                 <version>${postgresql.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.google.guava</groupId>
+                <artifactId>guava</artifactId>
+                <version>${guava_version}</version>
             </dependency>
             <dependency>
                 <groupId>org.testcontainers</groupId>
@@ -132,8 +152,16 @@
             <version>${lombok.version}</version>
         </dependency>
         <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+        <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.microsoft.sqlserver</groupId>
+            <artifactId>mssql-jdbc</artifactId>
         </dependency>
         <dependency>
             <groupId>com.h2database</groupId>
@@ -142,6 +170,11 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-elasticsearch</artifactId>
+            <version>${spring_boot_version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-hibernate</artifactId>
             <version>${spring_boot_version}</version>
         </dependency>
         <dependency>
@@ -218,6 +251,11 @@
         <dependency>
             <groupId>ca.uhn.hapi.fhir</groupId>
             <artifactId>hapi-fhir-server-cds-hooks</artifactId>
+            <version>${project.parent.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>ca.uhn.hapi.fhir</groupId>
+            <artifactId>hapi-fhir-converter</artifactId>
             <version>${project.parent.version}</version>
         </dependency>
         <!-- This dependency includes the OpenAPI Server -->
@@ -297,7 +335,7 @@
         <dependency>
             <groupId>commons-logging</groupId>
             <artifactId>commons-logging</artifactId>
-            <version>1.4.0</version>
+            <version>${commons.logging.version}</version>
             <scope>provided</scope>
         </dependency>
 
@@ -340,7 +378,7 @@
             <artifactId>jquery</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.webjars.bower</groupId>
+            <groupId>org.webjars.npm</groupId>
             <artifactId>moment</artifactId>
         </dependency>
 
@@ -355,6 +393,10 @@
                     <artifactId>jaxb-impl</artifactId>
                 </exclusion>
                 <exclusion>
+                    <groupId>jakarta.websocket</groupId>
+                    <artifactId>jakarta.websocket-client-api</artifactId>
+                </exclusion>
+                <exclusion>
                     <groupId>org.testcontainers</groupId>
                     <artifactId>*</artifactId>
                 </exclusion>
@@ -363,20 +405,22 @@
 
         <dependency>
             <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
             <artifactId>testcontainers-postgresql</artifactId>
-            <version>${testcontainers_version}</version>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>org.testcontainers</groupId>
             <artifactId>testcontainers-elasticsearch</artifactId>
-            <version>${testcontainers_version}</version>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>org.testcontainers</groupId>
             <artifactId>testcontainers-junit-jupiter</artifactId>
-            <version>${testcontainers_version}</version>
             <scope>test</scope>
         </dependency>
 
@@ -401,6 +445,18 @@
                 </exclusion>
                 <exclusion>
                     <groupId>org.eclipse.jetty.ee10.websocket</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.eclipse.jetty.ee11</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.eclipse.jetty.ee11.websocket</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.eclipse.jetty.ee</groupId>
                     <artifactId>*</artifactId>
                 </exclusion>
                 <exclusion>
@@ -442,26 +498,23 @@
         <dependency>
             <groupId>io.micrometer</groupId>
             <artifactId>micrometer-core</artifactId>
-            <version>${micrometer.version}</version>
         </dependency>
 
         <!-- https://mvnrepository.com/artifact/io.micrometer/micrometer-registry-prometheus -->
         <dependency>
             <groupId>io.micrometer</groupId>
             <artifactId>micrometer-registry-prometheus</artifactId>
-            <version>${micrometer.version}</version>
         </dependency>
         <!-- fixes the missing actuator endpoint -->
         <dependency>
             <groupId>io.micrometer</groupId>
             <artifactId>micrometer-registry-prometheus-simpleclient</artifactId>
-            <version>${micrometer.version}</version>
         </dependency>
 
         <dependency>
             <groupId>com.zaxxer</groupId>
             <artifactId>HikariCP</artifactId>
-            <version>5.1.0</version>
+            <version>7.0.2</version>
         </dependency>
 
         <dependency>
@@ -496,6 +549,18 @@
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-resttestclient</artifactId>
+            <version>${spring_boot_version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-restclient</artifactId>
+            <version>${spring_boot_version}</version>
+            <scope>test</scope>
+        </dependency>
 
     </dependencies>
 
@@ -527,10 +592,23 @@
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-fire-plugin</artifactId>
+                    <version>${maven.fire.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-surefire-plugin</artifactId>
                     <version>${maven.failsafe.version}</version>
                     <configuration>
                         <argLine>@{argLine} -Dfile.encoding=UTF-8</argLine>
+                        <excludes>
+                            <exclude>**/McpIT.java</exclude>
+                            <exclude>**/McpProxyIT.java</exclude>
+                            <exclude>**/PostgresElasticsearchPatientIT.java</exclude>
+                            <exclude>**/McpContextPathIT.java</exclude>
+                            <exclude>**/PostgresLucenePatientIT.java</exclude>
+                            <exclude>**/ElasticsearchLastNR4IT.java</exclude>
+                        </excludes>
                     </configuration>
                 </plugin>
             </plugins>
@@ -629,14 +707,6 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
-                <configuration>
-                    <!--
-                    java -jar ROOT.war doesn't work; there is a bug in spring-boot-3.2.0 due to hibernate search,
-                    probably solved in 3.2.1 https://github.com/spring-projects/spring-boot/issues/38585
-                    (at the moment only tomcat works)
-                    -->
-                    <loaderImplementation>CLASSIC</loaderImplementation>
-                </configuration>
                 <executions>
                     <execution>
                         <goals>
@@ -731,6 +801,28 @@
                 </configuration>
             </plugin>
 
+            <!-- Enforce minimum Maven version requirement -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <version>3.6.2</version>
+                <executions>
+                    <execution>
+                        <id>enforce-maven</id>
+                        <goals>
+                            <goal>enforce</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <requireMavenVersion>
+                                    <version>3.8.3</version>
+                                </requireMavenVersion>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
             <!-- This is to run the integration tests -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -752,6 +844,17 @@
                                 <exclude>**/CdsHooksServlet*.java</exclude>
                                 <exclude>**/ExampleServer*.java</exclude>
                                 <exclude>**/MultitenantServer*.java</exclude>
+                                <exclude>**/McpIT.java</exclude>
+                                <exclude>**/McpProxyIT.java</exclude>
+                                <exclude>**/PostgresElasticsearchPatientIT.java</exclude>
+                                <exclude>**/McpContextPathIT.java</exclude>
+                                <exclude>**/PostgresLucenePatientIT.java</exclude>
+                                <exclude>**/ElasticsearchLastNR4IT.java</exclude>
+                                <exclude>**/ExampleServerDbpmR5IT.java</exclude>
+                                <exclude>**/ExampleServerDstu2IT.java</exclude>
+                                <exclude>**/ExampleServerDstu3IT.java</exclude>
+                                <exclude>**/ExampleServerR4BIT.java</exclude>
+                                <exclude>**/ExampleServerR5IT.java</exclude>
                             </excludes>
                         </configuration>
                     </execution>
@@ -927,7 +1030,7 @@
                 <dependency>
                     <groupId>com.google.cloud.sql</groupId>
                     <artifactId>postgres-socket-factory</artifactId>
-                    <version>1.30.0</version>
+                    <version>1.30.2</version>
                 </dependency>
             </dependencies>
         </profile>

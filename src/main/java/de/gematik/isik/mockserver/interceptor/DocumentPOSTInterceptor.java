@@ -30,6 +30,7 @@ import ca.uhn.fhir.interceptor.api.Hook;
 import ca.uhn.fhir.interceptor.api.Interceptor;
 import ca.uhn.fhir.interceptor.api.Pointcut;
 import ca.uhn.fhir.rest.server.exceptions.PreconditionFailedException;
+import de.gematik.isik.mockserver.helper.FhirRequestUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -42,7 +43,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Interceptor
@@ -62,9 +62,9 @@ public class DocumentPOSTInterceptor {
 	@Hook(Pointcut.SERVER_INCOMING_REQUEST_PRE_PROCESSED)
 	public boolean incomingRequestPreProcessed(
 			final HttpServletRequest theRequest, final HttpServletResponse theResponse) throws IOException {
-		if (StringUtils.isEmpty(theRequest.getPathInfo())
-				|| theRequest.getPathInfo().equals("/")) {
-			final String body = theRequest.getReader().lines().collect(Collectors.joining(System.lineSeparator()));
+		String pathInfo = FhirRequestUtils.getPathInfo(theRequest);
+		if (StringUtils.isEmpty(pathInfo) || pathInfo.equals("/")) {
+			final String body = FhirRequestUtils.readBody(theRequest);
 			if (!body.isBlank() && compositionHandler.isDocBundle(body)) {
 				checkMimeType(theRequest);
 				try {

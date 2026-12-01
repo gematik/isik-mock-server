@@ -108,7 +108,7 @@ class FhirValidationInterceptorTest {
 		request.setContent(invalidResource.getBytes());
 		request.setContentType("application/fhir+json");
 
-		boolean result = interceptor.incomingRequestPreProcessed(new ReusableRequestWrapper(request), response);
+		boolean result = interceptor.incomingRequestPreProcessed(request, response);
 
 		assertThat(result).isFalse();
 		assertThat(response.getStatus()).isEqualTo(400);

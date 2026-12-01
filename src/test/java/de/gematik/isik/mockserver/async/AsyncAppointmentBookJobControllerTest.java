@@ -118,7 +118,7 @@ class AsyncAppointmentBookJobControllerTest {
 		ResponseEntity<String> response = controller.getJobResult(jobId);
 
 		String expectedJson = fhirContext.newJsonParser().setPrettyPrint(true).encodeResourceToString(outcome);
-		assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+		assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
 		assertThat(response.getBody()).isEqualTo(expectedJson);
 	}
 

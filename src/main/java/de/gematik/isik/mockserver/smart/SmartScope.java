@@ -64,13 +64,12 @@ public record SmartScope(
 			return Optional.empty();
 		}
 
-		SmartAuthorizationAccessType accessType =
-				switch (matcher.group(1)) {
-					case "patient" -> SmartAuthorizationAccessType.PATIENT;
-					case "user" -> SmartAuthorizationAccessType.USER;
-					case "system" -> SmartAuthorizationAccessType.SYSTEM;
-					default -> null;
-				};
+		SmartAuthorizationAccessType accessType = switch (matcher.group(1)) {
+			case "patient" -> SmartAuthorizationAccessType.PATIENT;
+			case "user" -> SmartAuthorizationAccessType.USER;
+			case "system" -> SmartAuthorizationAccessType.SYSTEM;
+			default -> null;
+		};
 
 		if (accessType == null) {
 			return Optional.empty();
