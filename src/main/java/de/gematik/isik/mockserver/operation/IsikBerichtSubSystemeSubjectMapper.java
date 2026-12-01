@@ -73,9 +73,10 @@ public class IsikBerichtSubSystemeSubjectMapper {
 				Map.of(SYSTEM, "http://fhir.de/CodeSystem/identifier-type-de-basis", CODE, "PKV"));
 
 		Optional<Identifier> identifierOpt = identifierTypes.stream()
-				.flatMap(type -> patientInBundle.getIdentifier().stream().filter(id -> id.getType().getCoding().stream()
-						.anyMatch(coding -> type.get(CODE).equals(coding.getCode())
-								&& type.get(SYSTEM).equals(coding.getSystem()))))
+				.flatMap(type -> patientInBundle.getIdentifier().stream()
+						.filter(id -> id.getType().getCoding().stream()
+								.anyMatch(coding -> type.get(CODE).equals(coding.getCode())
+										&& type.get(SYSTEM).equals(coding.getSystem()))))
 				.findFirst();
 
 		if (identifierOpt.isEmpty()) {

@@ -25,6 +25,7 @@ package de.gematik.isik.mockserver.helper;
  * #L%
  */
 
+import ca.uhn.fhir.validation.SingleValidationMessage;
 import de.gematik.refv.commons.validation.ValidationResult;
 import lombok.experimental.UtilityClass;
 import lombok.extern.slf4j.Slf4j;
@@ -33,13 +34,25 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class ValidationResultFilter {
 
+	// The ISiK plugin omits this standard terminology; only the format code used by the document
+	// profile is exempted.
+	static final String IHE_FORMATCODE_SYSTEM = "http://ihe.net/fhir/ihe.formatcode.fhir/CodeSystem/formatcode";
+	static final String IHE_FORMATCODE_MIME_TYPE_SUFFICIENT = "urn:ihe:iti:xds:2017:mimeTypeSufficient";
+
 	public ValidationResult filter(ValidationResult result) {
 		log.info("Filtering validation result...");
 		final var filteredList = result.getValidationMessages().stream()
-				.filter(message -> !"Extension_EXT_Version_Invalid".equals(message.getMessageId())
-						&& !message.getMessage()
-								.contains("http://hl7.org/fhir/5.0/StructureDefinition/extension-Appointment.replaces"))
+				.filter(message -> !isUnavailableIheFormatCode(message))
+				.filter(message -> !"Extension_EXT_Version_Invalid".equals(message.getMessageId()))
+				.filter(message -> !message.getMessage()
+						.contains("http://hl7.org/fhir/5.0/StructureDefinition/extension-Appointment.replaces"))
 				.toList();
 		return new ValidationResult(filteredList);
+	}
+
+	boolean isUnavailableIheFormatCode(SingleValidationMessage message) {
+		return "UNKNOWN_CODESYSTEM".equals(message.getMessageId())
+				&& message.getMessage().contains(IHE_FORMATCODE_SYSTEM)
+				&& message.getMessage().contains(IHE_FORMATCODE_MIME_TYPE_SUFFICIENT);
 	}
 }

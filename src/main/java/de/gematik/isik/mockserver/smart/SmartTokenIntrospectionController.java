@@ -39,8 +39,8 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.RestTemplate;
 
+import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 /**
  * Token Introspection Proxy — {@code POST /fhir/token/introspect}.
@@ -98,9 +98,9 @@ public class SmartTokenIntrospectionController {
 		forwardedHeaders.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
 
 		// Forward Authorization header (Basic credentials) if present.
-		if (requestHeaders.containsKey(HttpHeaders.AUTHORIZATION)) {
-			forwardedHeaders.put(
-					HttpHeaders.AUTHORIZATION, Objects.requireNonNull(requestHeaders.get(HttpHeaders.AUTHORIZATION)));
+		List<String> authorization = requestHeaders.get(HttpHeaders.AUTHORIZATION);
+		if (authorization != null) {
+			forwardedHeaders.put(HttpHeaders.AUTHORIZATION, authorization);
 		}
 
 		HttpEntity<MultiValueMap<String, String>> proxyRequest = new HttpEntity<>(formData, forwardedHeaders);

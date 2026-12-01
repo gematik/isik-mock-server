@@ -35,8 +35,8 @@ import org.springframework.stereotype.Component;
 /**
  * Custom JPA resource provider for {@link DocumentReference}.
  *
- * <p>The provider delegates all CRUD operations to the default HAPI JPA implementation. ISiK-
- * specific validation, attachment extraction, and KDL→XDS code mapping are applied by {@link
+ * <p>The provider delegates all CRUD operations to the default HAPI JPA implementation.
+ * ISiK-specific validation, attachment extraction, and KDL→XDS code mapping are applied by {@link
  * de.gematik.isik.mockserver.interceptor.DocumentReferencePreStorageInterceptor}, which fires for
  * <em>every</em> DocumentReference create — including those submitted inside transaction Bundles.
  */

@@ -16,9 +16,11 @@ import ca.uhn.fhir.interceptor.model.RequestPartitionId;
 import ca.uhn.fhir.jpa.api.IDaoRegistry;
 import ca.uhn.fhir.jpa.api.config.JpaStorageSettings;
 import ca.uhn.fhir.jpa.api.config.ThreadPoolFactoryConfig;
+import ca.uhn.fhir.jpa.api.dao.DaoRegistrationService;
 import ca.uhn.fhir.jpa.api.dao.DaoRegistry;
 import ca.uhn.fhir.jpa.api.dao.IFhirSystemDao;
 import ca.uhn.fhir.jpa.binary.provider.BinaryAccessProvider;
+import ca.uhn.fhir.jpa.config.SearchConfig;
 import ca.uhn.fhir.jpa.config.util.HapiEntityManagerFactoryUtil;
 import ca.uhn.fhir.jpa.config.util.ResourceCountCacheUtil;
 import ca.uhn.fhir.jpa.dao.FulltextSearchSvcImpl;
@@ -81,6 +83,7 @@ import ca.uhn.fhir.rest.server.provider.ResourceProviderFactory;
 import ca.uhn.fhir.rest.server.util.ISearchParamRegistry;
 import ca.uhn.fhir.validation.IValidatorModule;
 import ca.uhn.fhir.validation.ResultSeverityEnum;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
 import ca.uhn.fhir.jpa.starter.common.init.ResourceLoader;
 import jakarta.persistence.EntityManagerFactory;
@@ -95,8 +98,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.boot.autoconfigure.orm.jpa.JpaProperties;
-import org.springframework.boot.orm.jpa.hibernate.SpringImplicitNamingStrategy;
+import org.springframework.boot.hibernate.SpringImplicitNamingStrategy;
+import org.springframework.boot.jpa.autoconfigure.JpaProperties;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
@@ -116,7 +119,7 @@ import static ca.uhn.fhir.jpa.starter.common.validation.IRepositoryValidationInt
 @Configuration
 // allow users to configure custom packages to scan for additional beans
 @ComponentScan(basePackages = {"${hapi.fhir.custom-bean-packages:}"})
-@Import(ThreadPoolFactoryConfig.class)
+@Import({ThreadPoolFactoryConfig.class, SearchConfig.class})
 public class StarterJpaConfig {
 
     private static final Logger ourLog = LoggerFactory.getLogger(StarterJpaConfig.class);
@@ -183,13 +186,28 @@ public class StarterJpaConfig {
     }
 
     @Bean
+    public ObjectMapper legacyObjectMapper() {
+        return new ObjectMapper();
+    }
+
+    @Bean
+    public DaoRegistry daoRegistry(FhirContext theFhirContext, ApplicationContext theApplicationContext) {
+        return new JpaStarterDaoRegistry(theFhirContext, theApplicationContext);
+    }
+
+    @Bean
+    public DaoRegistrationService daoRegistrationService(DaoRegistry theDaoRegistry) {
+        return new DaoRegistrationService(theDaoRegistry);
+    }
+
+    @Bean
     public IResourceSupportedSvc resourceSupportedSvc(IDaoRegistry theDaoRegistry) {
         return new DaoRegistryResourceSupportedSvc(theDaoRegistry);
     }
 
     @Bean(name = "myResourceCountsCache")
-    public ResourceCountCache resourceCountsCache(IFhirSystemDao<?, ?> theSystemDao) {
-        return ResourceCountCacheUtil.newResourceCountCache(theSystemDao);
+    public ResourceCountCache resourceCountsCache(DaoRegistry theDaoRegistry) {
+        return ResourceCountCacheUtil.newResourceCountCache(theDaoRegistry);
     }
 
     @Primary
@@ -310,7 +328,9 @@ public class StarterJpaConfig {
                     IBaseBundle transaction = AdditionalResourcesParser.bundleAdditionalResources(
                             extraResources, packageInstallationSpec, fhirContext);
                     transactionProcessor.transaction(
-                            new SystemRequestDetails().setRequestPartitionId(RequestPartitionId.defaultPartition()),
+                            new SystemRequestDetails()
+                                    .setRequestPartitionId(
+                                            RequestPartitionId.fromPartitionIds(Collections.singletonList(null))),
                             transaction,
                             false);
                 }

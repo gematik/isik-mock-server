@@ -31,8 +31,8 @@ import ca.uhn.fhir.interceptor.api.Interceptor;
 import ca.uhn.fhir.interceptor.api.Pointcut;
 import ca.uhn.fhir.parser.IParser;
 import ca.uhn.fhir.rest.api.EncodingEnum;
+import de.gematik.isik.mockserver.helper.FhirRequestUtils;
 import de.gematik.isik.mockserver.helper.ResponseUtils;
-import de.gematik.isik.mockserver.helper.ReusableRequestWrapper;
 import de.gematik.isik.mockserver.helper.ValidationResultFilter;
 import de.gematik.refv.commons.exceptions.ValidationModuleInitializationException;
 import de.gematik.refv.commons.validation.ValidationResult;
@@ -44,6 +44,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.hl7.fhir.instance.model.api.IBaseResource;
 import org.hl7.fhir.r4.model.OperationOutcome;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -68,19 +69,18 @@ public class FhirValidationInterceptor {
 			return true;
 		}
 
-		final String pathInfo = theRequest.getPathInfo();
+		final String pathInfo = FhirRequestUtils.getPathInfo(theRequest);
 		// Skip validation for FHIR operation calls (e.g., $book, $generate-metadata) or _search.
 		// Operations define their own input format and handle validation internally;
 		// nested resources in Parameters may be intentionally incomplete.
 		// FIXME: Skip Subscription resources: the backport-subscription profile is not properly loaded
 		// from the Reference Validator Library with the ISiK 5 Plugin.
-		if (pathInfo != null
-				&& (pathInfo.contains("/$") || pathInfo.contains("/_search") || pathInfo.startsWith("/Subscription"))) {
+		if (pathInfo.contains("/$") || pathInfo.contains("/_search") || pathInfo.startsWith("/Subscription")) {
 			return true;
 		}
 
 		if (StringUtils.isEmpty(pathInfo) || pathInfo.startsWith("/")) {
-			final String body = ((ReusableRequestWrapper) theRequest).getBody();
+			final String body = FhirRequestUtils.readBody(theRequest);
 			final EncodingEnum encoding = EncodingEnum.detectEncoding(body);
 			final IParser parser = encoding.newParser(ctx);
 
@@ -91,9 +91,12 @@ public class FhirValidationInterceptor {
 			if (!filteredResult.isValid()) {
 				final OperationOutcome result =
 						new ValidationResultToOperationOutcomeConverter(ctx).toOperationOutcome(filteredResult);
+				int statusCode = "DocumentReference".equals(resource.fhirType())
+						? HttpStatus.UNPROCESSABLE_CONTENT.value()
+						: HttpServletResponse.SC_BAD_REQUEST;
 				ResponseUtils.sendValidationErrorResponse(
 						theResponse,
-						400,
+						statusCode,
 						result,
 						"The FHIR resource inside the request is invalid. It will not be saved.",
 						parser,

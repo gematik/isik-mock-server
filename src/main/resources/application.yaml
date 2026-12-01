@@ -11,7 +11,7 @@ server:
     relaxed-query-chars: "|"
 
 management:
-  # Actuator endpoints: only /actuator/health exposed by default
+  # Actuator endpoints exposed over HTTP.
   endpoints:
     access:
       default: none
@@ -26,13 +26,18 @@ management:
     health:
       access: read_only
       probes:
-        access: read_only
+        enabled: true
+      group:
+        liveness:
+          include: ["livenessState"]
+        readiness:
+          include: ["readinessState"]
     prometheus:
       access: read_only
   prometheus:
     metrics:
       export:
-        access: read_only
+        enabled: true
   tracing:
     propagation:
       type: w3c
@@ -81,9 +86,13 @@ spring:
         name: FHIR MCP Server
         version: 1.0.0
         instructions: "This server provides access to a FHIR RESTful API. You can use it to query FHIR resources, perform operations, and retrieve data in a structured format."
-        enabled: false
+        enabled: true
         streamable-http:
           mcp-endpoint: /mcp/messages
+        # The starter registers its MCP tools itself. Spring AI's scan for annotated tool methods (@McpTool) finds
+        # nothing and only logs warnings at startup. Enable it if you add your own annotated beans.
+        annotation-scanner:
+          enabled: false
 
 
   # -------------------------------------------------------------------------------
@@ -95,8 +104,8 @@ spring:
     banner-mode: off
 
   autoconfigure:
-    # This exclude is only needed for setups not using Elasticsearch where the elasticsearch sniff is not needed.
-    exclude: org.springframework.boot.autoconfigure.elasticsearch.ElasticsearchRestClientAutoConfiguration
+    # Prevent Boot's Elasticsearch client from conflicting with HAPI's client; keep this exclude in every profile.
+    exclude: org.springframework.boot.elasticsearch.autoconfigure.ElasticsearchRestClientAutoConfiguration
 
   flyway:
     enabled: false
@@ -314,6 +323,7 @@ hapi:
     # fhirpath_interceptor_enabled: false
     # filter_search_enabled: true
     # graphql_enabled: true
+    # allow_database_validation_override: false
 
     # Thread pool configuration for maintenance operations
     # Defaults to Runtime.getRuntime().availableProcessors() if not specified

@@ -2,6 +2,26 @@
 
 # Release Notes ISiK Mock Server
 
+## Release 5.4.0 (2026-11)
+
+- Updated HAPI FHIR to 9.0.0
+- Updated base docker image to Java 25
+
+### changed
+
+- Aligned Maven dependencies, plugins, and server configuration with the HAPI FHIR 9 starter
+- Updated the Docker and Helm launch commands for Spring Boot 4's `PropertiesLauncher`; corrected the WAR path in the Helm chart
+- Configured Surefire and Failsafe exclusions for upstream tests requiring MCP, Elasticsearch, PostgreSQL, or unsupported FHIR-version setups
+- Updated the release pipeline to build with Java 25
+
+### fixed
+
+- Updated request interceptors for HAPI 9 servlet request path and body handling
+- Return HTTP 422 for invalid `DocumentReference` resources
+- Ignore only the REFV missing-CodeSystem issue for the known IHE `mimeTypeSufficient` format code, while retaining other unknown-CodeSystem validation errors
+
+### changed
+
 ## Release 5.3.3 (2026-10)
 
 ### changed
